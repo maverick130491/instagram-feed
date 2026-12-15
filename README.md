@@ -21,6 +21,8 @@ Selbst gebautes Instagram-Feed-Widget (Ersatz für Elfsight), Stand Dezember 202
 | @hochzeitsfahrtenbonn | `IG_TOKEN` | `docs/feed.json` | `docs/config.json` | hochzeitsfahrten-bonn.de | Hochzeitsfahrten Bonn / „website feed“ / `website-feed` |
 | @kidney.garage | `IG_TOKEN_KIDNEY` | `docs/feed-kidney.json` | `docs/config-kidney.json` | kidney.garage-Website | JNE Design / „kidney-garage“ / `website-feed-kg` |
 
+Zusätzliches gefiltertes Widget: `docs/config-kidney-e53.json` (Feed kidney.garage, nur `#bmwe53`, für eine Unterseite der kidney.garage-Website).
+
 Instagram-Konto-ID kidney.garage: `17841437751320402` (nur nötig als Secret `IG_USER_ID_KIDNEY`, falls die automatische Erkennung einmal scheitert).
 
 ## Dateien
