@@ -17,6 +17,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Bildverkleinerung installieren
+        run: npm install --no-save --no-package-lock sharp@0.34
+
       - name: Feed holen
         env:
           ALL_SECRETS: ${{ toJSON(secrets) }}   # Skript nimmt nur IG_TOKEN*
@@ -38,7 +41,7 @@ jobs:
         run: |
           git config user.name "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
-          git add docs/feed*.json
+          git add -A docs/feed*.json docs/media
           git diff --cached --quiet || git commit -m "Feed aktualisiert"
           git pull --rebase
           git push

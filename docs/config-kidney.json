@@ -17,6 +17,5 @@
   "includeMode": "any",
   "excludeHashtags": [],
   "followText": "Folgen",
-  "loadMoreText": "Mehr laden",
-  "cacheMinutes": 60
+  "loadMoreText": "Mehr laden"
 }

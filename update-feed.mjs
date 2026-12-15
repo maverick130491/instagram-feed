@@ -6,7 +6,13 @@
 // Verlängert Instagram-Login-Tokens (60 Tage) und schreibt ihn nach .new-token-<SECRET>,
 // damit die GitHub Action ihn als Secret zurückspeichern kann.
 // Benötigt Node 18+. Lokal: IG_TOKEN=... node update-feed.mjs
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "node:fs";
+
+// Bilder werden heruntergeladen und über GitHub Pages ausgeliefert,
+// damit Besucher der Website keinen Kontakt zu Instagram/Meta haben.
+// sharp (wird in der Action installiert) verkleinert sie auf WebP; fehlt es, wird das Original gespeichert.
+let sharp = null;
+try { sharp = (await import("sharp")).default; } catch { console.warn("sharp nicht installiert – Bilder werden unverkleinert gespeichert"); }
 
 const LIMIT = Number(process.env.IG_LIMIT || 100);
 const base = "https://graph.instagram.com";
@@ -50,6 +56,33 @@ async function resolve(secret, token) {
   return { kind: "facebook", host: FB, id, profile };
 }
 
+async function download(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Bild-Download HTTP ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+// Speichert ein Bild in zwei Größen (klein fürs Raster, groß für die Großansicht).
+// Vorhandene Dateien werden nicht neu geladen. Rückgabe: Pfade relativ zu docs/.
+async function localImage(dir, name, url, keep, force = false) {
+  const ext = sharp ? "webp" : "jpg";
+  const s = `${name}_s.${ext}`, l = `${name}_l.${ext}`;
+  keep.add(s); keep.add(l);
+  if (force || !existsSync(`docs/${dir}/${s}`) || !existsSync(`docs/${dir}/${l}`)) {
+    const buf = await download(url);
+    if (sharp) {
+      await sharp(buf).rotate().resize({ width: 480, height: 480, fit: "cover" }).webp({ quality: 78 }).toFile(`docs/${dir}/${s}`);
+      await sharp(buf).rotate().resize({ width: 1080, withoutEnlargement: true }).webp({ quality: 82 }).toFile(`docs/${dir}/${l}`);
+    } else {
+      writeFileSync(`docs/${dir}/${s}`, buf);
+      writeFileSync(`docs/${dir}/${l}`, buf);
+    }
+  }
+  return { img_s: `${dir}/${s}`, img_l: `${dir}/${l}` };
+}
+
+const imgUrl = (m) => (m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url);
+
 mkdirSync("docs", { recursive: true });
 let failed = 0;
 for (const { secret, token, file } of accounts) {
@@ -67,13 +100,54 @@ for (const { secret, token, file } of accounts) {
         console.warn(`[${secret}] Token-Verlängerung übersprungen: ${e.message}`);
       }
     }
-    const media = (await get(`${acc.host}/${acc.id}/media?fields=${MEDIA_FIELDS}&limit=${LIMIT}&${t}`)).data.map((m) => {
-      if (m.children?.data) m.children = m.children.data;
-      return m;
-    });
+    const raw = (await get(`${acc.host}/${acc.id}/media?fields=${MEDIA_FIELDS}&limit=${LIMIT}&${t}`)).data;
+
+    // Bilder lokal ablegen: docs/media/<feedname>/
+    const dir = `media/${file.replace(/\.json$/, "")}`;
+    mkdirSync(`docs/${dir}`, { recursive: true });
+    const keep = new Set();
+    const media = [];
+    let errors = 0;
+    for (const m of raw) {
+      try {
+        const url = imgUrl(m);
+        if (!url) continue; // z. B. Video ohne Vorschaubild
+        const item = {
+          id: m.id, media_type: m.media_type, permalink: m.permalink, timestamp: m.timestamp,
+          caption: m.caption, like_count: m.like_count, comments_count: m.comments_count,
+          ...(await localImage(dir, m.id, url, keep)),
+        };
+        const kids = m.children?.data || [];
+        if (kids.length) {
+          item.children = [];
+          for (const c of kids) {
+            const cu = imgUrl(c);
+            if (!cu) continue;
+            const li = await localImage(dir, c.id || `${m.id}-${item.children.length}`, cu, keep);
+            item.children.push({ media_type: c.media_type, img_l: li.img_l });
+          }
+        }
+        media.push(item);
+      } catch (e) {
+        errors++;
+        console.warn(`[${secret}] Beitrag ${m.id} übersprungen: ${e.message}`);
+      }
+    }
+
     const profile = acc.profile; delete profile.id;
+    if (profile.profile_picture_url) {
+      try {
+        profile.profile_picture_url = (await localImage(dir, "_profil", profile.profile_picture_url, keep, true)).img_s;
+      } catch { delete profile.profile_picture_url; }
+    }
+
+    // Bilder von gelöschten Beiträgen entfernen
+    let removed = 0;
+    for (const f of readdirSync(`docs/${dir}`)) if (!keep.has(f)) { unlinkSync(`docs/${dir}/${f}`); removed++; }
+
     writeFileSync(`docs/${file}`, JSON.stringify({ updated: new Date().toISOString(), profile, media }));
-    console.log(`[${secret}] docs/${file}: ${media.length} Beiträge von @${profile.username}`);
+    console.log(`[${secret}] docs/${file}: ${media.length} Beiträge von @${profile.username}` +
+      (errors ? `, ${errors} übersprungen` : "") + (removed ? `, ${removed} alte Bilder entfernt` : ""));
   } catch (e) {
     failed++;
     console.error(`[${secret}] FEHLER: ${e.message}`);

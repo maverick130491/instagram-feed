@@ -9,12 +9,12 @@
   "gap": 6,
   "radius": 10,
   "accent": "#C2A672",
+  "accentText": "#1f1f1f",
   "showHeader": true,
   "showCounts": true,
   "includeHashtags": [],
   "includeMode": "any",
   "excludeHashtags": [],
   "followText": "Folgen",
-  "loadMoreText": "Mehr laden",
-  "cacheMinutes": 60
+  "loadMoreText": "Mehr laden"
 }
