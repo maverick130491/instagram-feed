@@ -1,5 +1,5 @@
 {
-  "_hinweis": "kidney.garage – nur Beiträge mit #bmwe53 oder #e53",
+  "_hinweis": "kidney.garage – nur Beiträge mit #bmwe53",
   "demo": false,
   "feedFile": "feed-kidney.json",
   "layout": "grid",
@@ -13,7 +13,7 @@
   "accentText": "#ffffff",
   "showHeader": false,
   "showCounts": true,
-  "includeHashtags": ["bmwe53", "e53"],
+  "includeHashtags": ["bmwe53"],
   "includeMode": "any",
   "excludeHashtags": [],
   "followText": "Folgen",
