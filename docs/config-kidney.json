@@ -1,0 +1,22 @@
+{
+  "_hinweis": "Einstellungen für das kidney.garage-Widget.",
+  "demo": false,
+  "feedFile": "feed-kidney.json",
+  "layout": "grid",
+  "columns": 3,
+  "columnsMobile": 2,
+  "initialCount": 9,
+  "loadMoreCount": 6,
+  "gap": 6,
+  "radius": 10,
+  "accent": "#e1306c",
+  "accentText": "#ffffff",
+  "showHeader": true,
+  "showCounts": true,
+  "includeHashtags": [],
+  "includeMode": "any",
+  "excludeHashtags": [],
+  "followText": "Folgen",
+  "loadMoreText": "Mehr laden",
+  "cacheMinutes": 60
+}
