@@ -71,7 +71,7 @@ Für kidney.garage nur `data-config="config-kidney.json"`.
 ## Offen
 
 - Prüfen, ob GitHub den Zeitplan nach 60 Tagen pausiert (Actions → ggf. „Enable workflow“).
-- Datenschutzerklärung beider Websites um GitHub Pages und den Instagram-Feed ergänzen (Bausteine liegen vor).
+- [x] Datenschutzerklärungen beider Websites ergänzt (Dezember 2026): Hochzeitsfahrten Abschnitt 5 (GitHub Pages, Kundenbewertungen, Instagram-Feed), kidney.garage Abschnitt 5 (GitHub Pages, Instagram-Feed). Bei Änderungen am Widget (z. B. Videos direkt abspielen) dort mit anpassen.
 - Falls nötig: Rechte der Systemnutzer auf das Minimum reduzieren (Instagram-Konto nur „Inhalte“, App nur „App entwickeln“).
 
 ## Sicherheit
