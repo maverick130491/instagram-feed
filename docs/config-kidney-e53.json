@@ -11,7 +11,7 @@
   "radius": 10,
   "accent": "#3a6f63",
   "accentText": "#ffffff",
-  "showHeader": false,
+  "showHeader": true,
   "showCounts": true,
   "includeHashtags": ["bmwe53"],
   "includeMode": "any",
