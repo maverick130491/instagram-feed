@@ -1,0 +1,14 @@
+<!-- Instagram-Feed – diesen Code in das HTML-Element von IONOS einfügen.
+     DEINNAME (und ggf. Repo-Namen) anpassen. Danach nie wieder anfassen:
+     Einstellungen ändern → die config-Datei auf GitHub bearbeiten.
+     Weiteres Widget mit anderen Einstellungen: denselben Code nochmal einfügen
+     und bei data-config einen anderen Dateinamen eintragen (z. B. config-angebote.json). -->
+<div class="igw-root" data-src="https://DEINNAME.github.io/instagram-feed/" data-config="config.json"></div>
+<script>
+(function () {
+  var r = document.querySelector(".igw-root:not([data-igw-ready])"), s = document.createElement("script");
+  s.src = r.getAttribute("data-src") + "widget.js?v=" + Math.floor(Date.now() / 6e5);
+  s.async = true;
+  document.body.appendChild(s);
+})();
+</script>
