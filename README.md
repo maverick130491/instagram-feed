@@ -65,6 +65,7 @@ Für kidney.garage nur `data-config="config-kidney.json"`.
 - Änderungen an config/widget.js sind nach ca. 10 Minuten sichtbar (Caching von GitHub Pages).
 - `widget.js` zeigt nur Bilder mit relativen Pfaden aus feed.json; absolute Adressen (z. B. Instagram-Server) werden absichtlich ignoriert.
 - Die Action installiert `sharp` zur Bildverkleinerung; fehlt es, werden Originale gespeichert.
+- `docs/.nojekyll` muss bleiben: Sonst veröffentlicht GitHub Pages keine Dateien, die mit `_` beginnen (z. B. `_profil_s.webp`), und das Profilbild fehlt.
 - Hashtag-Filter sieht nur Hashtags im Bildtext, nicht im ersten Kommentar.
 - `widget.js` setzt Breite und Button-Farben mit `!important` bzw. `max-width: calc(100vw - 24px)`, weil das IONOS-CSS sonst Button-Schrift und Mobil-Breite überschreibt.
 - Meta bietet neuen Apps keinen „Instagram-Login“ mehr; das Business-Portfolio ist Pflicht. `update-feed.mjs` unterstützt beide Token-Arten.
